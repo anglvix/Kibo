@@ -1,0 +1,29 @@
+{
+  "users": [
+    {
+      "nickname": "4333",
+      "email": "43333",
+      "password": "1233",
+      "id": "JJENmTVidJY"
+    },
+    {
+      "nickname": "teste",
+      "email": "teste",
+      "password": "1234",
+      "id": "mnmEa7fb7yw"
+    },
+    {
+      "nickname": "teste2",
+      "email": "testr@12",
+      "password": "111111",
+      "id": "hiycAvsjkGU"
+    },
+    {
+      "nickname": "1234",
+      "email": "1234@1234",
+      "password": "123456",
+      "id": "f1un30GAK04"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
