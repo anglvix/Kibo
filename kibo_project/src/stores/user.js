@@ -1,7 +1,9 @@
 
 import { defineStore } from 'pinia'
+import { get, post } from './api.js'
 
-const API_URL = 'http://localhost:3000/users'
+const API_URL = 'http://localhost:3000'
+const ENDPOINT = 'users'
 
 export const useUserStore = defineStore('user', {
   state: () => ({
@@ -29,13 +31,10 @@ export const useUserStore = defineStore('user', {
         }
 
         // Verificar se o email já existe
-        const response = await fetch(
-          `${API_URL}?email=${encodeURIComponent(email)}`
+        const users = await get(
+          API_URL,
+          `${ENDPOINT}?email=${encodeURIComponent(email)}`
         )
-
-        if (!response.ok) throw new Error()
-
-        const users = await response.json()
 
         if (users.length > 0) {
           return {
@@ -51,15 +50,7 @@ export const useUserStore = defineStore('user', {
           password
         }
 
-        const createResponse = await fetch(API_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(newUser)
-        })
-
-        if (!createResponse.ok) throw new Error()
+        await post(API_URL, ENDPOINT, newUser)
 
         return {
           success: true,
@@ -77,13 +68,10 @@ export const useUserStore = defineStore('user', {
     // LOGIN
     async login(email, password) {
       try {
-        const response = await fetch(
-          `${API_URL}?email=${encodeURIComponent(email)}`
+        const users = await get(
+          API_URL,
+          `${ENDPOINT}?email=${encodeURIComponent(email)}`
         )
-
-        if (!response.ok) throw new Error()
-
-        const users = await response.json()
 
         const foundUser = users.find(
           user => user.password === password
