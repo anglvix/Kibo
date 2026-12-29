@@ -1,6 +1,6 @@
 
 import { defineStore } from 'pinia'
-import { get, post } from './api.js'
+import { get, post, patch } from '../api/api.js'
 
 const API_URL = 'http://localhost:3000'
 const ENDPOINT = 'users'
@@ -14,7 +14,6 @@ export const useUserStore = defineStore('user', {
     // REGISTO
     async register(nickname, email, password) {
       try {
-        // Validar email
         if (!email.includes('@')) {
           return {
             success: false,
@@ -22,7 +21,6 @@ export const useUserStore = defineStore('user', {
           }
         }
 
-        // Validar password
         if (password.length < 6) {
           return {
             success: false,
@@ -30,7 +28,6 @@ export const useUserStore = defineStore('user', {
           }
         }
 
-        // Verificar se o email já existe
         const users = await get(
           API_URL,
           `${ENDPOINT}?email=${encodeURIComponent(email)}`
@@ -43,11 +40,11 @@ export const useUserStore = defineStore('user', {
           }
         }
 
-        // Criar utilizador
         const newUser = {
           nickname,
           email,
-          password
+          password,
+          xp: 0
         }
 
         await post(API_URL, ENDPOINT, newUser)
@@ -56,7 +53,6 @@ export const useUserStore = defineStore('user', {
           success: true,
           message: 'Registo efetuado com sucesso!'
         }
-
       } catch (error) {
         return {
           success: false,
@@ -87,7 +83,8 @@ export const useUserStore = defineStore('user', {
         this.user = {
           id: foundUser.id,
           nickname: foundUser.nickname,
-          email: foundUser.email
+          email: foundUser.email,
+          xp: Number(foundUser.xp) || 0
         }
 
         localStorage.setItem('user', JSON.stringify(this.user))
@@ -96,11 +93,49 @@ export const useUserStore = defineStore('user', {
           success: true,
           message: 'Login efetuado com sucesso!'
         }
-
       } catch (error) {
         return {
           success: false,
           message: 'Erro ao efetuar login. Verifica o JSON Server.'
+        }
+      }
+    },
+
+    // ADICIONAR XP
+    async adicionarXP(quantidade = 10) {
+      try {
+        if (!this.user) {
+          return {
+            success: false,
+            message: 'Tens de iniciar sessão.'
+          }
+        }
+
+        const users = await get(
+          API_URL,
+          `${ENDPOINT}/${this.user.id}`
+        )
+
+        const novoXP = (Number(users.xp) || 0) + quantidade
+
+        await patch(
+          API_URL,
+          `${ENDPOINT}/${this.user.id}`,
+          { xp: novoXP }
+        )
+
+        this.user.xp = novoXP
+        localStorage.setItem('user', JSON.stringify(this.user))
+
+        return {
+          success: true,
+          xp: novoXP,
+          message: `Ganhaste ${quantidade} XP!`
+        }
+      } catch (error) {
+        return {
+          success: false,
+          message: 'Não foi possível guardar o XP.'
         }
       }
     },

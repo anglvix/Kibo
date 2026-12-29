@@ -23,7 +23,15 @@
       "email": "1234@1234",
       "password": "123456",
       "id": "f1un30GAK04"
+    },
+    {
+      "nickname": "testepomodoro",
+      "email": "teste@pomodoro",
+      "password": "123456",
+      "xp": 0,
+      "id": "yf4Mfpg8m0c"
     }
   ],
+  "pomodoros": [],
   "$schema": "./node_modules/json-server/schema.json"
 }
