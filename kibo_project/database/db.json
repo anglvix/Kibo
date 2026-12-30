@@ -28,10 +28,12 @@
       "nickname": "testepomodoro",
       "email": "teste@pomodoro",
       "password": "123456",
-      "xp": 0,
+      "xp": 10,
       "id": "yf4Mfpg8m0c"
     }
   ],
   "pomodoros": [],
+  "categorias": [],
+  "tarefas": [],
   "$schema": "./node_modules/json-server/schema.json"
 }
