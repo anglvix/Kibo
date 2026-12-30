@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted } from 'vue'
-import { useUserStore } from '../stores/user'
+import { useUserStore } from '../../stores/user'
 import { useRouter } from 'vue-router'
 
 const userStore = useUserStore()
@@ -21,27 +21,26 @@ function voltar() {
   <main class="page" v-if="userStore.user">
     <header class="topbar">
       <button class="back" @click="voltar">← Voltar</button>
-      <h1>Tarefas</h1>
+      <h1>Categorias</h1>
       <span class="xp">{{ userStore.user.xp ?? 0 }} XP</span>
     </header>
 
     <section class="panel">
       <h2>Em construção</h2>
       <p class="muted">
-        Quando implementado o <code>stores/tarefas.js</code>, esta view
-        passa a listar, criar, editar e concluir tarefas.
+        Quando implementado o <code>stores/categorias.js</code>, esta view
+        passa a listar, criar, editar e apagar categorias.
       </p>
 
       <div class="notas">
         <h3>Requisitos que o store deve cumprir</h3>
         <ul>
-          <li>Campos: id, nome, descrição, dataInicio, dataFim, status, prioridade, user_id, categoria_id</li>
-          <li>Ao marcar como concluída, a tarefa continua visível</li>
-          <li>Ao finalizar, dá XP (sem farm ao marcar/desmarcar)</li>
+          <li>Campos: id, nome, descrição</li>
+          <li>Cada utilizador só pode ter uma categoria com o mesmo nome (outros users podem repetir o nome)</li>
+          <li>Descrição opcional</li>
           <li>Só utilizadores autenticados</li>
-          <li>Pode editar datas de início e fim</li>
-          <li>Pode apagar tarefas</li>
-          <li>Prioridade: urgente ou normal</li>
+          <li>Possibilidade de editar</li>
+          <li>Só pode apagar se não tiver nenhuma tarefa associada</li>
         </ul>
       </div>
     </section>
