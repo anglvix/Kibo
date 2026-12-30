@@ -8,7 +8,7 @@ import { useCategoriaStore } from '../stores/categorias.js'
 
 import TasksPanel from '../components/panels/TasksPanel.vue'
 import PomodoroSetupsPanel from '../components/panels/PomodoroSetupsPanel.vue'
-import MascotWidget from '../components/MascotWidget.vue'
+import MascotWidget from '../components/panels/MascotWidget.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
