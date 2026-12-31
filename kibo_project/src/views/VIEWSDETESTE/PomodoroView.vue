@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useUserStore } from '../stores/user'
-import { usePomodoroStore } from '../stores/pomodoro'
+import { useUserStore } from '../../stores/user'
+import { usePomodoroStore } from '../../stores/pomodoro'
 import { useRouter } from 'vue-router'
 
 const userStore = useUserStore()

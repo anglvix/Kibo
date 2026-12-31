@@ -1,12 +1,7 @@
-<script setup lang="ts">
-import Test from './views/test.vue';
-
+<script setup>
+import { RouterView } from 'vue-router'
 </script>
 
-<script setup></script>
-
 <template>
-<test />
+  <RouterView />
 </template>
-
-<style scoped></style>

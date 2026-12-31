@@ -1,10 +1,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useUserStore } from '../stores/user'
-import { usePomodoroStore } from '../stores/pomodoro'
-import { useCategoriaStore } from '../stores/categorias'
-import { useTarefaStore } from '../stores/tarefas'
+import { useUserStore } from '../../stores/user'
+import { usePomodoroStore } from '../../stores/pomodoro'
+import { useCategoriaStore } from '../../stores/categorias'
+import { useTarefaStore } from '../../stores/tarefas'
 
 const userStore = useUserStore()
 const pomodoroStore = usePomodoroStore()
