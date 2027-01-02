@@ -2,6 +2,7 @@
 import { defineStore } from 'pinia'
 import { get, post, put, patch, del } from '../api/api.js'
 import { useUserStore } from './user.js'
+import { useConquistaStore } from './conquistas.js'
 
 const API_URL = 'http://localhost:3000'
 const ENDPOINT = 'pomodoros'
@@ -366,6 +367,24 @@ export const usePomodoroStore = defineStore('pomodoro', {
 
       if (resultado.success) {
         this.xpGanho += XP_PER_FOCUS
+
+        // Contabilizar sessões de foco concluídas.
+        const chave = `sessoesFoco_${userStore.user.id}`
+
+        const sessoesAnteriores = Number(
+          localStorage.getItem(chave)
+        ) || 0
+
+        const totalSessoes = sessoesAnteriores + 1
+
+        localStorage.setItem(chave, totalSessoes)
+
+        // Verificar conquistas de Pomodoro.
+        const conquistaStore = useConquistaStore()
+
+        await conquistaStore.verificarConquistas({
+          sessoesFoco: totalSessoes
+        })
       }
 
       return {

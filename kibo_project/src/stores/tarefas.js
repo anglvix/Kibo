@@ -2,6 +2,7 @@
 import { defineStore } from 'pinia'
 import { get, post, put, patch, del } from '../api/api.js'
 import { useUserStore } from './user.js'
+import { useConquistaStore } from './conquistas.js'
 
 const API_URL = 'http://localhost:3000'
 const ENDPOINT = 'tarefas'
@@ -197,6 +198,17 @@ export const useTarefaStore = defineStore('tarefa', {
             ...this.tarefas[index],
             ...tarefa
           }
+        }
+
+        // Verificar conquistas quando uma tarefa é concluída.
+        if (concluida) {
+          const conquistaStore = useConquistaStore()
+
+          await conquistaStore.verificarConquistas({
+            tarefasConcluidas: this.tarefas.filter(
+              t => t.status === true
+            ).length
+          })
         }
 
         return {

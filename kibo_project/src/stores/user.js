@@ -1,6 +1,7 @@
 
 import { defineStore } from 'pinia'
 import { get, post, patch } from '../api/api.js'
+import { useConquistaStore } from './conquistas.js'
 
 const API_URL = 'http://localhost:3000'
 const ENDPOINT = 'users'
@@ -210,6 +211,20 @@ export const useUserStore = defineStore('user', {
         this.user.moedas = novasMoedas
 
         localStorage.setItem('user', JSON.stringify(this.user))
+
+        // Verifica as conquistas de nível quando o utilizador sobe de nível
+        if (novoNivel > nivelAnterior) {
+          try {
+            const conquistaStore = useConquistaStore()
+
+            await conquistaStore.verificarConquistas()
+          } catch (error) {
+            console.error(
+              'Erro ao verificar conquistas de nível:',
+              error
+            )
+          }
+        }
 
         return {
           success: true,
