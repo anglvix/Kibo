@@ -38,9 +38,29 @@ function calcularMoedas(nivel) {
   return moedas
 }
 
+function dataHoje() {
+  const hoje = new Date()
+  const ano = hoje.getFullYear()
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0')
+  const dia = String(hoje.getDate()).padStart(2, '0')
+  return `${ano}-${mes}-${dia}`
+}
+
+function dataOntem() {
+  const ontem = new Date()
+  ontem.setDate(ontem.getDate() - 1)
+  const ano = ontem.getFullYear()
+  const mes = String(ontem.getMonth() + 1).padStart(2, '0')
+  const dia = String(ontem.getDate()).padStart(2, '0')
+  return `${ano}-${mes}-${dia}`
+}
+
 export const useUserStore = defineStore('user', {
   state: () => ({
-    user: JSON.parse(localStorage.getItem('user')) || null
+    user: JSON.parse(localStorage.getItem('user')) || null,
+    userEmotion: localStorage.getItem('kiboUserEmotion') || 'neutral',
+    lastCheckInDate: localStorage.getItem('kiboLastCheckInDate') || null,
+    streakDiario: Number(localStorage.getItem('kiboStreakDiario')) || 0
   }),
 
   actions: {
@@ -148,6 +168,12 @@ export const useUserStore = defineStore('user', {
         }
 
         localStorage.setItem('user', JSON.stringify(this.user))
+        this.userEmotion = foundUser.userEmotion || 'neutral'
+        this.lastCheckInDate = foundUser.lastCheckInDate || null
+        this.streakDiario = Number(foundUser.streakDiario) || 0
+        localStorage.setItem('kiboUserEmotion', this.userEmotion)
+        localStorage.setItem('kiboLastCheckInDate', this.lastCheckInDate || '')
+        localStorage.setItem('kiboStreakDiario', String(this.streakDiario))
 
         return {
           success: true,
@@ -242,6 +268,65 @@ export const useUserStore = defineStore('user', {
           success: false,
           message: 'Não foi possível guardar o XP.'
         }
+      }
+    },
+
+    async AddUserEmotion(emotion) {
+      const supported = ['neutral', 'feliz', 'cansado', 'ansioso', 'exausto']
+      if (!supported.includes(emotion)) {
+        return {
+          success: false,
+          message: 'O humor selecionado não é válido.'
+        }
+      }
+
+      const hoje = dataHoje()
+      const lastDate = this.lastCheckInDate
+
+      this.userEmotion = emotion
+
+      if (lastDate !== hoje) {
+        if (lastDate === dataOntem()) {
+          this.streakDiario += 1
+        } else {
+          this.streakDiario = 1
+        }
+        this.lastCheckInDate = hoje
+      }
+
+      localStorage.setItem('kiboUserEmotion', this.userEmotion)
+      localStorage.setItem('kiboLastCheckInDate', this.lastCheckInDate || '')
+      localStorage.setItem('kiboStreakDiario', String(this.streakDiario))
+
+      if (this.user?.id) {
+        try {
+          await patch(
+            API_URL,
+            `${ENDPOINT}/${this.user.id}`,
+            {
+              userEmotion: this.userEmotion,
+              lastCheckInDate: this.lastCheckInDate,
+              streakDiario: this.streakDiario
+            }
+          )
+
+          this.user.userEmotion = this.userEmotion
+          this.user.lastCheckInDate = this.lastCheckInDate
+          this.user.streakDiario = this.streakDiario
+          localStorage.setItem('user', JSON.stringify(this.user))
+        } catch (error) {
+          return {
+            success: false,
+            persistedLocally: true,
+            message: 'Humor atualizado, mas não foi possível sincronizá-lo com o servidor.'
+          }
+        }
+      }
+
+      return {
+        success: true,
+        message: 'Humor diário atualizado.',
+        streakDiario: this.streakDiario
       }
     },
 

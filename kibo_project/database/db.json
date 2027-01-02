@@ -29,7 +29,10 @@
       "email": "teste@pomodoro",
       "password": "123456",
       "xp": 110,
-      "id": "yf4Mfpg8m0c"
+      "id": "yf4Mfpg8m0c",
+      "userEmotion": "feliz",
+      "lastCheckInDate": "2027-01-02",
+      "streakDiario": 1
     }
   ],
   "pomodoros": [],

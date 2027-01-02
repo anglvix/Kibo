@@ -9,6 +9,7 @@ import { useCategoriaStore } from '../stores/categorias.js'
 import TasksPanel from '../components/panels/TasksPanel.vue'
 import PomodoroSetupsPanel from '../components/panels/PomodoroSetupsPanel.vue'
 import MascotWidget from '../components/panels/MascotWidget.vue'
+import DailyCheckInModal from '../components/panels/DailyCheckInModal.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -23,6 +24,7 @@ const sessaoIniciada = ref(false)
 const tarefaPrioritariaId = ref('')
 const toastMsg = ref('')
 const toastErro = ref(false)
+const checkInAberto = ref(false)
 let toastTimer = null
 
 const titulosPainel = {
@@ -38,12 +40,6 @@ const nivelAtual = computed(() => {
 })
 
 const xpNoNivel = computed(() => (Number(userStore.user?.xp) || 0) % 100)
-const mensagemKibo = computed(() => {
-  if (pomodoroStore.fase !== 'foco') return 'Hora de respirar. Kibo descansa contigo.'
-  return pomodoroStore.emExecucao
-    ? 'Kibo está a focar contigo'
-    : 'Kibo está pronto para começar'
-})
 
 function mostrarToast(msg, erro = false) {
   if (!msg) return
@@ -64,6 +60,13 @@ function alternarPainel(nome) {
 }
 
 onMounted(async () => {
+  const hoje = new Date()
+  const ano = hoje.getFullYear()
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0')
+  const dia = String(hoje.getDate()).padStart(2, '0')
+  const dataHoje = `${ano}-${mes}-${dia}`
+  checkInAberto.value = userStore.lastCheckInDate !== dataHoje
+
   if (!userStore.user) return
 
   await Promise.all([
@@ -291,9 +294,8 @@ function sair() {
 
         <MascotWidget
           class="scene-mascot"
-          :message="mensagemKibo"
-          :show-message="!uiOculta"
           :is-running="pomodoroStore.emExecucao"
+          @open-check-in="checkInAberto = true"
         />
 
         <section class="focus-console" aria-label="Temporizador Pomodoro">
@@ -436,9 +438,17 @@ function sair() {
           />
 
           <div v-else-if="painelAtivo === 'diario'" class="placeholder-box">
-            <p class="empty-text">
-              O check-in emocional (Focado, Cansado, Ansioso, Desmotivado) fica pronto aqui assim que adicionarmos <code>userEmotion</code> e o endpoint do diário às stores.
-            </p>
+            <div class="emotion-summary">
+              <strong>Humor atual</strong>
+              <span>{{ userStore.userEmotion }}</span>
+            </div>
+            <div class="emotion-summary">
+              <strong>Sequência diária</strong>
+              <span>{{ userStore.streakDiario }} dias</span>
+            </div>
+            <button type="button" class="btn btn-primary" @click="checkInAberto = true">
+              Mudar humor
+            </button>
           </div>
 
           <div v-else-if="painelAtivo === 'ambiente'" class="placeholder-box">
@@ -467,6 +477,11 @@ function sair() {
     <div v-if="toastMsg && !uiOculta" class="toast" :class="{ error: toastErro }">
       {{ toastMsg }}
     </div>
+
+    <DailyCheckInModal
+      :open="checkInAberto"
+      @close="checkInAberto = false"
+    />
   </div>
 </template>
 
@@ -780,6 +795,17 @@ function sair() {
 .placeholder-box {
   display: grid;
   gap: 10px;
+}
+
+.emotion-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  text-transform: capitalize;
 }
 
 .env-list {
