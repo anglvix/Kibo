@@ -28,11 +28,11 @@
       "nickname": "testepomodoro",
       "email": "teste@pomodoro",
       "password": "123456",
-      "xp": 110,
-      "id": "yf4Mfpg8m0c",
       "userEmotion": "feliz",
       "lastCheckInDate": "2027-01-02",
-      "streakDiario": 1
+      "streakDiario": 1,
+      "xp": 110,
+      "id": "yf4Mfpg8m0c"
     }
   ],
   "pomodoros": [],
@@ -45,5 +45,6 @@
     }
   ],
   "tarefas": [],
+  "conquistas": [],
   "$schema": "./node_modules/json-server/schema.json"
 }
